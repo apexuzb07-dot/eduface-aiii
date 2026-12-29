@@ -1,0 +1,990 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EduFace AI — Yuzni aniqlash va davomatni avtomatlashtirish tizimi</title>
+    <meta name="description" content="Maktab, o'quv markazi va universitetlar uchun EduFace AI: 0.2 s biometrik tanib olish, turniket, ota-onaga Telegram xabari, boshqaruv paneli va mobil ilova bir tizimda.">
+    <meta name="keywords" content="EduFace AI, yuzni aniqlash, davomat tizimi, maktab davomat, Face ID turniket, Telegram bot davomat, O'zbekiston">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://eduface.uz/">
+
+    <!-- Open Graph / Facebook / Telegram -->
+    <meta property="og:title" content="EduFace AI — Yuzni aniqlash va davomatni avtomatlashtirish tizimi">
+    <meta property="og:description" content="Maktab, o'quv markazi va universitetlar uchun EduFace AI: 0.2 s biometrik tanib olish, turniket, ota-onaga Telegram xabari, boshqaruv paneli va mobil ilova bir tizimda.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://eduface.uz/">
+    <meta property="og:site_name" content="EduFace AI">
+    <meta property="og:locale" content="uz_UZ">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="EduFace AI — Yuzni aniqlash va davomatni avtomatlashtirish tizimi">
+    <meta name="twitter:description" content="0.2 s biometrik tanib olish, turniket, ota-onaga Telegram xabari va boshqaruv paneli bir tizimda.">
+
+    <!-- JSON-LD Structured Data (SoftwareApplication) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "EduFace AI",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Web, Android, iOS",
+      "description": "Maktab, o'quv markazi va universitetlar uchun yuzni aniqlash va davomatni avtomatlashtirish tizimi: 0.2 s biometrik tanib olish, turniket nazorati, Telegram bot xabarnomalari va boshqaruv paneli.",
+      "url": "https://eduface.uz/",
+      "offers": {
+        "@type": "Offer",
+        "price": "2825",
+        "priceCurrency": "USD",
+        "description": "Boshlang'ich apparat va montaj to'plami (1 kirish nuqtasi, 1-2 turniket)"
+      }
+    }
+    </script>
+
+    <!-- Tailwind CSS, Inter Font & Lucide Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: '#2563EB',
+                        accent: '#38BDF8',
+                        success: '#10B981',
+                        darkSlate: '#0F172A',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* Anti-copy protection on UI, preserving form inputs */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+        }
+        input, textarea, select {
+            user-select: text !important;
+            -webkit-user-select: text !important;
+        }
+        /* Smooth tab transitions */
+        .tab-panel { display: none; animation: fadeIn 0.22s ease-out; }
+        .tab-panel.active { display: block; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Active desktop nav item */
+        .desk-nav-btn.active {
+            background-color: #2563EB;
+            color: #ffffff;
+            box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.35);
+        }
+        .desk-nav-btn.active i { color: #ffffff; }
+        /* Active mobile nav item */
+        .mob-nav-btn.active {
+            color: #2563EB;
+            font-weight: 700;
+        }
+        .dark .mob-nav-btn.active {
+            color: #38BDF8;
+        }
+        /* Scanner laser animation */
+        @keyframes scanLaser {
+            0% { top: 8%; opacity: 0.25; }
+            50% { top: 86%; opacity: 1; }
+            100% { top: 8%; opacity: 0.25; }
+        }
+        .laser-line {
+            position: absolute;
+            left: 8%;
+            right: 8%;
+            height: 2.5px;
+            background: linear-gradient(90deg, transparent, #38BDF8, #60A5FA, transparent);
+            box-shadow: 0 0 14px #38BDF8;
+            animation: scanLaser 2.2s ease-in-out infinite;
+        }
+        .laser-active {
+            animation: scanLaser 0.55s ease-in-out infinite !important;
+            background: linear-gradient(90deg, transparent, #34D399, #10B981, transparent) !important;
+            box-shadow: 0 0 18px #10B981 !important;
+        }
+        /* Hide scrollbars cleanly */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        /* Unobtrusive watermark */
+        .watermark-badge {
+            position: fixed;
+            bottom: 12px;
+            right: 16px;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+            color: rgba(15, 23, 42, 0.28);
+            pointer-events: none;
+            z-index: 40;
+        }
+        .dark .watermark-badge {
+            color: rgba(241, 245, 249, 0.28);
+        }
+    </style>
+</head>
+<body class="no-select bg-[#F1F5F9] dark:bg-[#0F172A] text-slate-900 dark:text-slate-100 min-h-screen flex flex-col md:flex-row transition-colors duration-200">
+
+    <!-- =================================================== -->
+    <!-- 1. DESKTOP SIDEBAR (>768px)                         -->
+    <!-- =================================================== -->
+    <aside class="hidden md:flex w-64 bg-white dark:bg-slate-900 border-r border-slate-200 dark:border-slate-800 flex-col justify-between shrink-0 h-screen sticky top-0 z-30">
+        <div>
+            <!-- Logo -->
+            <div class="p-5 flex items-center gap-3 border-b border-slate-100 dark:border-slate-800">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] flex items-center justify-center text-white shadow-md shadow-blue-200 dark:shadow-none shrink-0">
+                    <i data-lucide="scan-face" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <div class="font-extrabold text-lg leading-tight tracking-tight">EduFace <span class="text-[#2563EB] dark:text-[#38BDF8]">AI</span></div>
+                    <div class="text-[10px] font-bold tracking-widest text-slate-400 uppercase">School Biometrics</div>
+                </div>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="p-3 space-y-1">
+                <div class="px-3 pt-2 pb-1 text-[10px] font-bold text-slate-400 uppercase tracking-wider">Asosiy menyu</div>
+                <button onclick="switchTab('dashboard')" data-tab="dashboard" class="desk-nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-slate-400"></i> Dashboard
+                </button>
+                <button onclick="switchTab('attendance')" data-tab="attendance" class="desk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="clipboard-list" class="w-4 h-4 text-slate-400"></i> Davomat Jurnali
+                </button>
+                <button onclick="switchTab('register')" data-tab="register" class="desk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="user-plus" class="w-4 h-4 text-slate-400"></i> O‘quvchilar Bazasi
+                </button>
+                <button onclick="switchTab('kiosk')" data-tab="kiosk" class="desk-nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <span class="flex items-center gap-3">
+                        <i data-lucide="camera" class="w-4 h-4 text-slate-400"></i> Face ID Terminal
+                    </span>
+                    <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                </button>
+                <button onclick="switchTab('schedule')" data-tab="schedule" class="desk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="calendar-days" class="w-4 h-4 text-slate-400"></i> Guruhlar & Jadval
+                </button>
+                <button onclick="switchTab('roi')" data-tab="roi" class="desk-nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 transition">
+                    <i data-lucide="pie-chart" class="w-4 h-4 text-slate-400"></i> ROI & Loyiha
+                </button>
+            </nav>
+        </div>
+
+        <!-- Terminal Status Footer -->
+        <div class="p-4 border-t border-slate-100 dark:border-slate-800">
+            <div class="bg-slate-50 dark:bg-slate-800/70 rounded-2xl p-3.5 border border-slate-200/70 dark:border-slate-700">
+                <div class="flex justify-between items-center text-[11px] font-bold mb-1.5">
+                    <span class="text-slate-500 dark:text-slate-400">TERMINAL QUVVATI</span>
+                    <span class="text-[#10B981]">99.8%</span>
+                </div>
+                <div class="w-full h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden mb-2">
+                    <div class="h-full bg-[#2563EB] rounded-full" style="width: 99.8%"></div>
+                </div>
+                <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500 dark:text-slate-400">
+                    <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-[#10B981]"></i> Neyrotarmoq Barqaror
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- =================================================== -->
+    <!-- 2. MAIN WORKSPACE AREA                              -->
+    <!-- =================================================== -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+        <!-- TOP HEADER (Adapts cleanly on Mobile & Desktop) -->
+        <header class="h-16 bg-white/90 dark:bg-slate-900/90 backdrop-blur border-b border-slate-200 dark:border-slate-800 px-4 md:px-6 flex items-center justify-between sticky top-0 z-20 shrink-0">
+            <!-- Left: Mobile Logo or Desktop Branch Selector -->
+            <div class="flex items-center gap-2.5">
+                <div class="md:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] flex items-center justify-center text-white shrink-0">
+                    <i data-lucide="scan-face" class="w-5 h-5"></i>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+                    <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#2563EB] dark:text-[#38BDF8] shrink-0"></i>
+                    <select id="branchSelect" onchange="updateBranch()" class="bg-transparent outline-none cursor-pointer font-semibold">
+                        <option value="Chilonzor Filiali">Chilonzor Filiali</option>
+                        <option value="Bosh kampus (Yunusobod)">Yunusobod kampusi</option>
+                        <option value="Samarqand filiali">Samarqand filiali</option>
+                    </select>
+                </div>
+                <div class="hidden lg:flex items-center gap-2 bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-sky-300 border border-blue-100 dark:border-blue-800 px-3 py-1.5 rounded-full text-xs font-bold">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+                    KIOSK FAOL • 60 FPS • AI ONLINE
+                </div>
+            </div>
+
+            <!-- Right: Mobile App Preview Toggle (Desktop), Theme Toggle, Profile -->
+            <div class="flex items-center gap-2">
+                <button onclick="openMobilePreview()" class="hidden md:flex items-center gap-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-blue-50 dark:hover:bg-blue-950/60 text-slate-700 dark:text-slate-200 hover:text-[#2563EB] border border-slate-200 dark:border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i> Mobil Ilova ko‘rinishi
+                </button>
+                <button onclick="toggleTheme()" title="Kunduzgi / Tungi rejim" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:text-[#2563EB] transition">
+                    <i data-lucide="moon" class="w-4 h-4 dark:hidden"></i>
+                    <i data-lucide="sun" class="w-4 h-4 hidden dark:block text-amber-400"></i>
+                </button>
+                <div class="hidden sm:flex items-center gap-2 pl-2 border-l border-slate-200 dark:border-slate-700">
+                    <div class="text-right hidden lg:block">
+                        <div class="text-xs font-bold leading-tight">Sardor Rahimov</div>
+                        <div class="text-[10px] text-slate-500">Administrator</div>
+                    </div>
+                    <div class="w-9 h-9 rounded-full bg-[#2563EB] text-white flex items-center justify-center font-bold text-xs">SR</div>
+                </div>
+            </div>
+        </header>
+
+        <!-- SCROLLABLE CONTENT -->
+        <main class="flex-1 p-4 md:p-6 pb-24 md:pb-8 max-w-7xl w-full mx-auto">
+
+            <!-- =============================================== -->
+            <!-- TAB 1: DASHBOARD                                -->
+            <!-- =============================================== -->
+            <section id="tab-dashboard" class="tab-panel active space-y-6">
+                <!-- Hero Banner -->
+                <div class="bg-gradient-to-r from-[#2563EB] via-[#1D4ED8] to-[#38BDF8] rounded-3xl p-5 md:p-7 text-white shadow-lg shadow-blue-200/50 dark:shadow-none flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                    <div>
+                        <div class="inline-flex items-center gap-1.5 bg-white/15 backdrop-blur px-3 py-1 rounded-full text-[11px] font-bold mb-2">
+                            <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                            <span id="branchLabel">Chilonzor Filiali</span> • Real vaqt rejimi
+                        </div>
+                        <h1 class="text-xl md:text-2xl font-extrabold tracking-tight">EduFace AI Boshqaruv Paneli</h1>
+                        <p class="text-xs md:text-sm text-sky-100 mt-1 max-w-xl">Maktab, o‘quv markazi va universitetlar uchun kontaktsiz biometrik davomat va xavfsizlik tizimi.</p>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2.5 text-center shrink-0">
+                        <div class="bg-white/15 backdrop-blur border border-white/20 rounded-2xl px-3.5 py-2.5">
+                            <div class="text-lg md:text-xl font-extrabold">0.2 s</div>
+                            <div class="text-[10px] text-sky-100 font-medium">Tanib olish</div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur border border-white/20 rounded-2xl px-3.5 py-2.5">
+                            <div class="text-lg md:text-xl font-extrabold">99.8%</div>
+                            <div class="text-[10px] text-sky-100 font-medium">Aniqlik</div>
+                        </div>
+                        <div class="bg-white/15 backdrop-blur border border-white/20 rounded-2xl px-3.5 py-2.5">
+                            <div class="text-lg md:text-xl font-extrabold">100%</div>
+                            <div class="text-[10px] text-sky-100 font-medium">Qog‘ozsiz</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4 KPI Cards -->
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase">Jami ro‘yxatda</span>
+                            <span class="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-[#2563EB] dark:text-[#38BDF8] flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold">1,248</div>
+                        <div class="text-[11px] text-slate-500 mt-1">50+ kampus bazasi</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase">Bugun maktabda</span>
+                            <span class="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-[#10B981] flex items-center justify-center"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold text-[#10B981]">1,180</div>
+                        <div class="text-[11px] font-semibold text-[#10B981] mt-1">94.5% davomat</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase">Kechikkanlar</span>
+                            <span class="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-500 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold text-amber-500">38</div>
+                        <div class="text-[11px] text-slate-500 mt-1">3.0% (+5 daq so‘ng)</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 md:p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase">Sababsiz kelmagan</span>
+                            <span class="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-500 flex items-center justify-center"><i data-lucide="user-x" class="w-4 h-4"></i></span>
+                        </div>
+                        <div class="text-2xl md:text-3xl font-extrabold text-rose-500">30</div>
+                        <div class="text-[11px] text-slate-500 mt-1">2.5% (Bot xabari ketdi)</div>
+                    </div>
+                </div>
+
+                <!-- Branches Ranking & Security Alert -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
+                        <div class="flex items-center justify-between mb-5">
+                            <h2 class="font-bold text-base">Filiallar reytingi (Davomat %)</h2>
+                            <span class="text-[11px] font-bold text-[#2563EB] dark:text-[#38BDF8] bg-blue-50 dark:bg-blue-950/60 px-2.5 py-1 rounded-full">Bulutli sinxron</span>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm mb-1.5">
+                                    <span class="font-semibold">Bosh kampus (Yunusobod) • 4 turniket, 1,280 o‘quvchi</span>
+                                    <span class="font-bold text-[#2563EB] dark:text-[#38BDF8]">96.8%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-[#2563EB] rounded-full" style="width: 96.8%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm mb-1.5">
+                                    <span class="font-semibold">Samarqand filiali • 2 turniket, 640 o‘quvchi</span>
+                                    <span class="font-bold text-[#38BDF8]">95.1%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-[#38BDF8] rounded-full" style="width: 95.1%"></div>
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-xs sm:text-sm mb-1.5">
+                                    <span class="font-semibold">Chilonzor filiali • 2 turniket, 850 o‘quvchi</span>
+                                    <span class="font-bold text-[#10B981]">94.2%</span>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                                    <div class="h-full bg-[#10B981] rounded-full" style="width: 94.2%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Security Alert -->
+                    <div class="bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 rounded-2xl p-5 flex flex-col justify-between gap-4">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="bg-rose-100 dark:bg-rose-900/60 text-rose-700 dark:text-rose-300 text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1.5">
+                                    <i data-lucide="shield-alert" class="w-3.5 h-3.5"></i> Xavfsizlik trevogasi
+                                </span>
+                                <span class="text-[11px] font-extrabold text-rose-600 dark:text-rose-400">BLOKLANDI</span>
+                            </div>
+                            <h3 class="font-bold text-base mb-2">Noma’lum shaxs aniqlandi</h3>
+                            <div class="bg-white dark:bg-slate-900 rounded-xl p-3.5 border border-rose-100 dark:border-rose-900/60 text-xs space-y-1.5 text-slate-600 dark:text-slate-300">
+                                <div><b class="text-slate-900 dark:text-white">Shaxs:</b> Bazada mavjud emas</div>
+                                <div><b class="text-slate-900 dark:text-white">Nuqta:</b> Markaziy kirish #02</div>
+                                <div><b class="text-slate-900 dark:text-white">Chora:</b> Turniket qulflangan (0.05 s)</div>
+                                <div><b class="text-slate-900 dark:text-white">Xabar:</b> Qo‘riqchi planshetiga yuborildi</div>
+                            </div>
+                        </div>
+                        <button onclick="showToast('Qo‘riqchiga tasdiq signali yuborildi!')" class="w-full py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">
+                            Qo‘riqchi bilan bog‘lanish
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================== -->
+            <!-- TAB 2: DAVOMAT JURNALI                          -->
+            <!-- =============================================== -->
+            <section id="tab-attendance" class="tab-panel space-y-5">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-extrabold">Jonli Davomat Jurnali</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Turniketlardan kelayotgan real vaqt ma’lumotlari va Excel eksport</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="openExcuseModal()" class="bg-[#2563EB] hover:bg-blue-700 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="file-plus-2" class="w-4 h-4"></i> Sababli ariza yuborish
+                        </button>
+                        <button onclick="exportAttendanceCSV()" class="bg-[#10B981] hover:bg-emerald-600 text-white px-4 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition">
+                            <i data-lucide="download" class="w-4 h-4"></i> Excel eksport (CSV)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Search & Filters -->
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <div class="relative flex-1">
+                        <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input id="attSearch" oninput="renderAttendance()" type="text" placeholder="O‘quvchi ismi yoki sinf..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl pl-10 pr-4 py-2.5 text-sm outline-none focus:border-[#2563EB]">
+                    </div>
+                    <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+                        <button onclick="setAttFilter('all', this)" class="att-filter bg-[#2563EB] text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Barchasi</button>
+                        <button onclick="setAttFilter('Kelgan', this)" class="att-filter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Kelgan</button>
+                        <button onclick="setAttFilter('Kechikdi', this)" class="att-filter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Kechikkan</button>
+                        <button onclick="setAttFilter('Kelmagan', this)" class="att-filter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold shrink-0">Kelmagan</button>
+                    </div>
+                </div>
+
+                <!-- Table -->
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead class="bg-slate-50 dark:bg-slate-800/70 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 uppercase">
+                                <tr>
+                                    <th class="px-5 py-3.5">O‘quvchi</th>
+                                    <th class="px-5 py-3.5">Sinf</th>
+                                    <th class="px-5 py-3.5">Kirish</th>
+                                    <th class="px-5 py-3.5">Moslik</th>
+                                    <th class="px-5 py-3.5">Holat</th>
+                                    <th class="px-5 py-3.5">Telegram</th>
+                                </tr>
+                            </thead>
+                            <tbody id="attendanceBody" class="divide-y divide-slate-100 dark:divide-slate-800 text-sm"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================== -->
+            <!-- TAB 3: O'QUVCHILAR BAZASI / 3-RAKURSLI FACE ID  -->
+            <!-- =============================================== -->
+            <section id="tab-register" class="tab-panel space-y-5">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold">O‘quvchilar Bazasi & Registratsiya</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">3-rakursli Face ID biometrik ro‘yxatga olish (Front 0°, Chap -45°, O‘ng +45°)</p>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- Left Form -->
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm space-y-5">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="sm:col-span-2">
+                                <label class="block text-xs font-bold text-slate-500 mb-1">F.I.Sh (To‘liq ism)</label>
+                                <input id="regName" type="text" value="Azizbek Rahimov" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#2563EB]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Talaba ID (Avtomatik)</label>
+                                <input id="regId" type="text" value="#EDU-884" class="w-full bg-blue-50 dark:bg-blue-950/50 border border-blue-200 dark:border-blue-800 text-[#2563EB] dark:text-[#38BDF8] font-bold rounded-xl px-4 py-2.5 text-sm outline-none">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Guruh / Sinf</label>
+                                <select id="regGroup" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#2563EB]">
+                                    <option>IELTS Intensive 10-A</option>
+                                    <option>9-A</option>
+                                    <option>10-A</option>
+                                    <option>11-B</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Filial</label>
+                                <input type="text" value="Chilonzor filiali" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#2563EB]">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1">Ota-ona Telegram</label>
+                                <input type="text" value="@baxtiyor_r" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-sm outline-none focus:border-[#2563EB]">
+                            </div>
+                        </div>
+
+                        <!-- Telegram Toggle -->
+                        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 rounded-2xl p-4">
+                            <div>
+                                <div class="text-sm font-bold flex items-center gap-2">
+                                    <i data-lucide="send" class="w-4 h-4 text-[#38BDF8]"></i> Telegram Bot xabarnomasi
+                                </div>
+                                <div class="text-xs text-slate-500 dark:text-slate-400">Turniketdan o‘tganda surat bilan darhol xabar yuborish</div>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input id="tgToggle" type="checkbox" checked class="sr-only peer">
+                                <div class="w-11 h-6 bg-slate-300 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-[#2563EB]"></div>
+                            </label>
+                        </div>
+
+                        <div class="flex justify-end gap-2">
+                            <button onclick="saveNewStudent()" class="bg-[#2563EB] hover:bg-blue-700 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-md shadow-blue-200 dark:shadow-none flex items-center gap-2 transition">
+                                <i data-lucide="shield-check" class="w-4 h-4"></i> Saqlash va Tasdiqlash
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Right 3-Angle Scanner -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+                        <div class="flex items-center justify-between">
+                            <h3 class="font-bold text-sm">3-rakursli Face ID skaner</h3>
+                            <span id="angleCount" class="text-[11px] font-bold bg-blue-50 dark:bg-blue-950 text-[#2563EB] dark:text-[#38BDF8] px-2.5 py-0.5 rounded-full">1/3 tayyor</span>
+                        </div>
+
+                        <div class="relative rounded-2xl overflow-hidden bg-[#0F172A] aspect-[4/3] flex flex-col items-center justify-center text-white">
+                            <i data-lucide="user-round" class="w-16 h-16 text-sky-400/50 mb-2"></i>
+                            <span id="regScanPrompt" class="text-xs font-semibold bg-white/10 backdrop-blur px-3 py-1 rounded-full">Yuzni chapga burang (-45°)</span>
+                            <div class="laser-line"></div>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2 text-center">
+                            <div id="ang1" class="bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">Front 0°</div>
+                                <div class="text-[10px] text-emerald-600">Saqlandi ✓</div>
+                            </div>
+                            <div id="ang2" class="bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-[#2563EB] dark:text-[#38BDF8]">Chap -45°</div>
+                                <div class="text-[10px] text-blue-600">Kutilmoqda</div>
+                            </div>
+                            <div id="ang3" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5">
+                                <div class="text-xs font-bold text-slate-600 dark:text-slate-300">O‘ng +45°</div>
+                                <div class="text-[10px] text-slate-400">Kutilmoqda</div>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <button onclick="captureNextAngle()" class="bg-[#2563EB] hover:bg-blue-700 text-white py-2.5 rounded-xl text-xs font-bold">Kadrni saqlash</button>
+                            <button onclick="resetAngleScan()" class="bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 py-2.5 rounded-xl text-xs font-bold">Qayta olish</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================== -->
+            <!-- TAB 4: FACE ID TERMINAL (KIOSK HUD)             -->
+            <!-- =============================================== -->
+            <section id="tab-kiosk" class="tab-panel space-y-5">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h1 class="text-xl md:text-2xl font-extrabold">Face ID Terminal (Kiosk HUD)</h1>
+                        <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Turniket #1 • 60 FPS • InsightFace v2 • 38ms javob</p>
+                    </div>
+                    <button onclick="triggerKioskScan()" class="bg-gradient-to-r from-[#2563EB] to-[#38BDF8] hover:opacity-95 text-white px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold shadow-lg shadow-blue-200 dark:shadow-none flex items-center gap-2 transition active:scale-[0.98]">
+                        <i data-lucide="scan-face" class="w-4 h-4"></i> Skanerni sinash
+                    </button>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+                    <!-- Camera HUD -->
+                    <div class="lg:col-span-2 relative rounded-3xl overflow-hidden bg-[#0F172A] aspect-video flex flex-col items-center justify-center shadow-xl border border-slate-800">
+                        <div class="absolute top-4 left-4 w-8 h-8 border-t-2 border-l-2 border-[#38BDF8] rounded-tl-xl"></div>
+                        <div class="absolute top-4 right-4 w-8 h-8 border-t-2 border-r-2 border-[#38BDF8] rounded-tr-xl"></div>
+                        <div class="absolute bottom-4 left-4 w-8 h-8 border-b-2 border-l-2 border-[#38BDF8] rounded-bl-xl"></div>
+                        <div class="absolute bottom-4 right-4 w-8 h-8 border-b-2 border-r-2 border-[#38BDF8] rounded-br-xl"></div>
+
+                        <div id="kioskRing" class="w-32 h-32 md:w-40 md:h-40 rounded-full border-2 border-dashed border-[#38BDF8]/80 flex items-center justify-center mb-4 transition-all duration-300">
+                            <i data-lucide="user-round" class="w-16 h-16 md:w-20 md:h-20 text-slate-400"></i>
+                        </div>
+                        <div id="kioskBadge" class="bg-emerald-500/20 backdrop-blur border border-emerald-400/40 text-emerald-300 px-4 py-1.5 rounded-full text-xs font-bold">
+                            AI Verified: 98.4% • Liveness 100%
+                        </div>
+                        <div id="kioskLaser" class="laser-line"></div>
+                    </div>
+
+                    <!-- Right Result Panel -->
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between gap-4">
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between">
+                                <span class="text-[11px] font-bold text-slate-400 uppercase">Oxirgi tanilgan</span>
+                                <span class="bg-emerald-50 dark:bg-emerald-950 text-[#10B981] text-[10px] font-bold px-2.5 py-1 rounded-full">O‘Z VAQTIDA</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <div id="kioskInit" class="w-12 h-12 rounded-2xl bg-gradient-to-br from-[#2563EB] to-[#38BDF8] text-white font-extrabold flex items-center justify-center">AR</div>
+                                <div>
+                                    <div id="kioskStudent" class="font-bold text-base">Azizbek Rahimov</div>
+                                    <div class="text-xs text-slate-500">ID: #EDU-884 • IELTS 10-A</div>
+                                </div>
+                            </div>
+                            <div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-3.5 text-center">
+                                <div class="text-[10px] font-bold text-slate-400 uppercase mb-1">Ovozli salomlashish</div>
+                                <div id="kioskGreeting" class="text-sm font-bold text-[#2563EB] dark:text-[#38BDF8]">“Xush kelibsiz, Azizbek!”</div>
+                            </div>
+                        </div>
+                        <div class="bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-xl p-3 flex items-center justify-between text-xs font-bold text-[#2563EB] dark:text-sky-300">
+                            <span class="flex items-center gap-1.5"><i data-lucide="send" class="w-4 h-4"></i> Telegram xabar</span>
+                            <span class="bg-[#10B981] text-white text-[10px] px-2 py-0.5 rounded-full">YETKAZILDI</span>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================== -->
+            <!-- TAB 5: GURUHLAR & JADVAL                        -->
+            <!-- =============================================== -->
+            <section id="tab-schedule" class="tab-panel space-y-5">
+                <div>
+                    <h1 class="text-xl md:text-2xl font-extrabold">Guruhlar & Dars Jadvali</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400">Jadvalda darsi bo‘lmagan o‘quvchi boshqa xonaga kirish huquqiga ega bo‘lmaydi</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-[#2563EB] rounded-2xl p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-extrabold text-lg">101-xona</span>
+                            <span class="bg-emerald-50 dark:bg-emerald-950 text-[#10B981] text-[10px] font-bold px-2.5 py-1 rounded-full">Darsda</span>
+                        </div>
+                        <div class="text-sm font-bold text-[#2563EB] dark:text-[#38BDF8] mb-1">Fizika laboratoriyasi</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">10-A sinf • O. Mahmudov</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-[#38BDF8] rounded-2xl p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-extrabold text-lg">204-xona</span>
+                            <span class="bg-emerald-50 dark:bg-emerald-950 text-[#10B981] text-[10px] font-bold px-2.5 py-1 rounded-full">Darsda</span>
+                        </div>
+                        <div class="text-sm font-bold text-[#38BDF8] mb-1">Informatika</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">11-B sinf • D. Rustamov</p>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 border-l-4 border-l-slate-300 dark:border-l-slate-600 rounded-2xl p-5 shadow-sm">
+                        <div class="flex justify-between items-center mb-2">
+                            <span class="font-extrabold text-lg">302-xona</span>
+                            <span class="bg-slate-100 dark:bg-slate-800 text-slate-500 text-[10px] font-bold px-2.5 py-1 rounded-full">Bo‘sh</span>
+                        </div>
+                        <div class="text-sm font-bold text-slate-700 dark:text-slate-300 mb-1">Kimyo xonasi</div>
+                        <p class="text-xs text-slate-500 dark:text-slate-400">Keyingi dars: 11:30</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- =============================================== -->
+            <!-- TAB 6: ROI & LOYIHA                             -->
+            <!-- =============================================== -->
+            <section id="tab-roi" class="tab-panel space-y-5">
+                <div class="bg-gradient-to-r from-[#2563EB] to-[#38BDF8] rounded-3xl p-6 text-white">
+                    <h1 class="text-2xl md:text-3xl font-extrabold mb-1">64 kunda o‘zini oqlaydi</h1>
+                    <p class="text-xs md:text-sm text-sky-100">500 o‘quvchili markaz modeli (o‘rtacha to‘lov 450,000 UZS/oy).</p>
+                </div>
+
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 md:gap-4">
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase mb-1">Yillik sof samara</div>
+                        <div class="text-xl md:text-2xl font-extrabold text-[#10B981]">+290.4 mln</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase mb-1">ROI</div>
+                        <div class="text-xl md:text-2xl font-extrabold text-[#2563EB] dark:text-[#38BDF8]">830%</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase mb-1">Dastlabki xarajat</div>
+                        <div class="text-xl md:text-2xl font-extrabold">$2,825</div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-bold text-slate-400 uppercase mb-1">Oylik samara</div>
+                        <div class="text-xl md:text-2xl font-extrabold text-[#38BDF8]">+24.2 mln</div>
+                    </div>
+                </div>
+
+                <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 md:p-6 shadow-sm">
+                    <h2 class="font-bold text-base mb-4">Apparat smetasi (1 kirish nuqtasi, 1–2 turniket)</h2>
+                    <ul class="space-y-3 text-sm">
+                        <li class="flex justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800"><span>IP kameralar (Sony Starvis WDR 1080p)</span><b>$350</b></li>
+                        <li class="flex justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800"><span>AI server + RTX 4060</span><b>$1,250</b></li>
+                        <li class="flex justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800"><span>Tripod turniket</span><b>$950</b></li>
+                        <li class="flex justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800"><span>Rele va tarmoq</span><b>$275</b></li>
+                        <li class="flex justify-between text-base font-extrabold text-[#2563EB] dark:text-[#38BDF8] pt-1"><span>Jami taxminan</span><span>$2,825</span></li>
+                    </ul>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- 3. MOBILE BOTTOM NAVIGATION (<=768px)               -->
+    <!-- =================================================== -->
+    <nav class="md:hidden fixed bottom-0 inset-x-0 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur border-t border-slate-200 dark:border-slate-800 px-2 flex items-center justify-around z-30">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mob-nav-btn active flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+            <i data-lucide="home" class="w-5 h-5"></i>
+            <span class="text-[10px]">Asosiy</span>
+        </button>
+        <button onclick="switchTab('attendance')" data-tab="attendance" class="mob-nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+            <i data-lucide="calendar-check" class="w-5 h-5"></i>
+            <span class="text-[10px]">Davomat</span>
+        </button>
+        <button onclick="switchTab('kiosk')" data-tab="kiosk" class="mob-nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+            <i data-lucide="camera" class="w-5 h-5"></i>
+            <span class="text-[10px]">Kiosk</span>
+        </button>
+        <button onclick="switchTab('register')" data-tab="register" class="mob-nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+            <i data-lucide="scan-face" class="w-5 h-5"></i>
+            <span class="text-[10px]">Skaner</span>
+        </button>
+        <button onclick="switchTab('roi')" data-tab="roi" class="mob-nav-btn flex flex-col items-center gap-0.5 text-slate-500 dark:text-slate-400">
+            <i data-lucide="user" class="w-5 h-5"></i>
+            <span class="text-[10px]">Profil</span>
+        </button>
+    </nav>
+
+    <!-- =================================================== -->
+    <!-- 4. DESKTOP MOBILE APP PREVIEW MODAL                 -->
+    <!-- =================================================== -->
+    <div id="mobilePreviewModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="relative flex flex-col items-center gap-3">
+            <button onclick="closeMobilePreview()" class="self-end bg-white text-slate-900 rounded-full px-3.5 py-1.5 text-xs font-bold shadow flex items-center gap-1">
+                <i data-lucide="x" class="w-3.5 h-3.5"></i> Yopish
+            </button>
+            <div class="w-[320px] h-[640px] rounded-[44px] border-[10px] border-slate-950 bg-[#F1F5F9] dark:bg-slate-950 shadow-2xl overflow-hidden flex flex-col">
+                <!-- Notch -->
+                <div class="h-10 px-5 flex items-center justify-between text-[11px] font-bold bg-white dark:bg-slate-900 shrink-0">
+                    <span>9:41</span>
+                    <div class="w-20 h-5 bg-slate-950 rounded-full"></div>
+                    <span>5G</span>
+                </div>
+                <!-- Mini Mobile App UI -->
+                <div class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-3">
+                    <div class="bg-gradient-to-br from-[#2563EB] to-[#38BDF8] rounded-2xl p-4 text-white">
+                        <div class="text-[10px] font-bold opacity-90">Chilonzor filiali • Online</div>
+                        <div class="text-base font-extrabold mt-0.5">EduFace AI Ilova</div>
+                        <div class="text-[11px] text-sky-100 mt-1">Azizbek Rahimov • 08:02 da keldi ✓</div>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Davomat</div>
+                            <div class="text-xl font-extrabold text-[#2563EB]">98.2%</div>
+                        </div>
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-3 border border-slate-200 dark:border-slate-800">
+                            <div class="text-[10px] text-slate-400 font-bold uppercase">Aniqlik</div>
+                            <div class="text-xl font-extrabold text-[#10B981]">99.8%</div>
+                        </div>
+                    </div>
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+                        <div class="font-bold">Telegram Bot Xabari</div>
+                        <p class="text-slate-500">Farzandingiz Azizbek 1-bino kirish turniketidan o‘tdi.</p>
+                    </div>
+                    <button onclick="closeMobilePreview(); switchTab('kiosk'); triggerKioskScan();" class="w-full py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold">
+                        Kiosk skanerini sinash
+                    </button>
+                </div>
+                <div class="h-4 bg-white dark:bg-slate-900 flex items-center justify-center shrink-0">
+                    <div class="w-24 h-1 rounded-full bg-slate-300 dark:bg-slate-700"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =================================================== -->
+    <!-- 5. SABABLI ARIZA MODALI                             -->
+    <!-- =================================================== -->
+    <div id="excuseModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl max-w-sm w-full p-6 shadow-2xl space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-extrabold">Sababli ariza yuborish</h3>
+                <button onclick="closeExcuseModal()" class="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <div class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">O‘quvchi</label>
+                    <input id="excuseStudent" type="text" value="Shahnoza Nosirova (9-A)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm outline-none">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Sabab turi</label>
+                    <select id="excuseReason" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <option>Salomatlik / Kasallik</option>
+                        <option>Oilaviy sabab</option>
+                        <option>Olimpiada / Musobaqa</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 mb-1">Izoh</label>
+                    <textarea id="excuseNote" rows="2" placeholder="Qisqacha izoh..." class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3.5 py-2 text-sm outline-none resize-none"></textarea>
+                </div>
+            </div>
+            <div class="flex gap-2">
+                <button onclick="closeExcuseModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold">Bekor qilish</button>
+                <button onclick="submitExcuse()" class="flex-1 py-2.5 rounded-xl bg-[#2563EB] text-white text-xs font-bold">Yuborish</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div id="toast" class="fixed bottom-20 md:bottom-6 left-1/2 -translate-x-1/2 bg-[#0F172A] dark:bg-white text-white dark:text-slate-900 px-5 py-2.5 rounded-full text-xs font-bold shadow-2xl opacity-0 pointer-events-none translate-y-4 transition-all duration-300 z-50 flex items-center gap-2">
+        <i data-lucide="check-circle-2" class="w-4 h-4 text-[#10B981]"></i>
+        <span id="toastText">Tayyor</span>
+    </div>
+
+    <div class="watermark-badge hidden md:block">EduFace AI © Himoyalangan</div>
+
+    <script>
+        // Attendance data
+        let attendanceRecords = [
+            { name: 'Madina Karimova', cls: '9-A', time: '08:02:11', match: '99.8%', status: 'Kelgan', tg: 'Yetkazildi' },
+            { name: 'Jasur Axmedov', cls: '9-A', time: '08:21:40', match: '99.2%', status: 'Kechikdi +16 daq', tg: 'Yetkazildi' },
+            { name: 'Shahnoza Nosirova', cls: '9-A', time: '—', match: '—', status: 'Kelmagan', tg: 'Ogohlantirildi' },
+            { name: 'Azizbek Rahimov', cls: 'IELTS Intensive 10-A', time: '08:52:04', match: '98.4%', status: 'Kelgan', tg: 'Yetkazildi' }
+        ];
+        let attFilter = 'all';
+
+        // Switch tabs across both Desktop & Mobile navigation
+        function switchTab(tabId) {
+            document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+            const target = document.getElementById('tab-' + tabId);
+            if (target) target.classList.add('active');
+
+            document.querySelectorAll('.desk-nav-btn, .mob-nav-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.dataset.tab === tabId);
+            });
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Theme toggle
+        function toggleTheme() {
+            document.documentElement.classList.toggle('dark');
+            showToast(document.documentElement.classList.contains('dark') ? 'Tungi rejim yoqildi' : 'Kunduzgi rejim yoqildi');
+        }
+
+        // Branch update
+        function updateBranch() {
+            const val = document.getElementById('branchSelect').value;
+            document.getElementById('branchLabel').textContent = val;
+            showToast('Filial: ' + val);
+        }
+
+        // Toast
+        let toastTimer = null;
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastText').textContent = msg;
+            toast.classList.remove('opacity-0', 'translate-y-4');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-4'), 2600);
+        }
+
+        // Render attendance table
+        function renderAttendance() {
+            const q = (document.getElementById('attSearch').value || '').toLowerCase();
+            const tbody = document.getElementById('attendanceBody');
+            const filtered = attendanceRecords.filter(r => {
+                const matchText = r.name.toLowerCase().includes(q) || r.cls.toLowerCase().includes(q);
+                const matchStatus = attFilter === 'all' || r.status.startsWith(attFilter);
+                return matchText && matchStatus;
+            });
+
+            tbody.innerHTML = filtered.map(r => {
+                let badge = 'bg-emerald-50 dark:bg-emerald-950/60 text-[#10B981]';
+                if (r.status.startsWith('Kechikdi')) badge = 'bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400';
+                if (r.status === 'Kelmagan') badge = 'bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400';
+                return `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                        <td class="px-5 py-3.5 font-semibold whitespace-nowrap">${r.name}</td>
+                        <td class="px-5 py-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">${r.cls}</td>
+                        <td class="px-5 py-3.5 font-mono text-xs whitespace-nowrap">${r.time}</td>
+                        <td class="px-5 py-3.5 font-semibold text-[#10B981] whitespace-nowrap">${r.match}</td>
+                        <td class="px-5 py-3.5 whitespace-nowrap"><span class="${badge} px-2.5 py-1 rounded-full text-xs font-bold">${r.status}</span></td>
+                        <td class="px-5 py-3.5 text-xs text-slate-500 whitespace-nowrap">${r.tg}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function setAttFilter(f, btn) {
+            attFilter = f;
+            document.querySelectorAll('.att-filter').forEach(b => {
+                b.className = 'att-filter bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 px-3.5 py-2 rounded-xl text-xs font-bold shrink-0';
+            });
+            btn.className = 'att-filter bg-[#2563EB] text-white px-3.5 py-2 rounded-xl text-xs font-bold shrink-0';
+            renderAttendance();
+        }
+
+        // Export CSV
+        function exportAttendanceCSV() {
+            const rows = [['Oquvchi', 'Sinf', 'Kirish', 'Moslik', 'Holat', 'Telegram']];
+            attendanceRecords.forEach(r => rows.push([r.name, r.cls, r.time, r.match, r.status, r.tg]));
+            const csv = rows.map(r => r.map(v => `"${v}"`).join(',')).join('\n');
+            const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'EduFace_Davomat_Jurnali.csv';
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('EduFace_Davomat_Jurnali.csv yuklab olindi!');
+        }
+
+        // 3-angle registration simulation
+        let angleStep = 1;
+        function captureNextAngle() {
+            if (angleStep === 1) {
+                angleStep = 2;
+                document.getElementById('ang2').className = 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl p-2.5';
+                document.getElementById('ang2').innerHTML = '<div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">Chap -45°</div><div class="text-[10px] text-emerald-600">Saqlandi ✓</div>';
+                document.getElementById('ang3').className = 'bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-xl p-2.5';
+                document.getElementById('angleCount').textContent = '2/3 tayyor';
+                document.getElementById('regScanPrompt').textContent = 'Yuzni o‘ngga burang (+45°)';
+                showToast('Chap rakurs (-45°) saqlandi!');
+            } else if (angleStep === 2) {
+                angleStep = 3;
+                document.getElementById('ang3').className = 'bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 rounded-xl p-2.5';
+                document.getElementById('ang3').innerHTML = '<div class="text-xs font-bold text-emerald-700 dark:text-emerald-300">O‘ng +45°</div><div class="text-[10px] text-emerald-600">Saqlandi ✓</div>';
+                document.getElementById('angleCount').textContent = '3/3 tayyor';
+                document.getElementById('regScanPrompt').textContent = 'Barcha 3 rakurs tayyor ✓';
+                showToast('512-o‘lchamli yuz vektori tayyor!');
+            } else {
+                showToast('Barcha 3 rakurs allaqachon olingan.');
+            }
+        }
+
+        function resetAngleScan() {
+            angleStep = 1;
+            document.getElementById('ang2').className = 'bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 rounded-xl p-2.5';
+            document.getElementById('ang2').innerHTML = '<div class="text-xs font-bold text-[#2563EB] dark:text-[#38BDF8]">Chap -45°</div><div class="text-[10px] text-blue-600">Kutilmoqda</div>';
+            document.getElementById('ang3').className = 'bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl p-2.5';
+            document.getElementById('ang3').innerHTML = '<div class="text-xs font-bold text-slate-600 dark:text-slate-300">O‘ng +45°</div><div class="text-[10px] text-slate-400">Kutilmoqda</div>';
+            document.getElementById('angleCount').textContent = '1/3 tayyor';
+            document.getElementById('regScanPrompt').textContent = 'Yuzni chapga burang (-45°)';
+        }
+
+        function saveNewStudent() {
+            const name = document.getElementById('regName').value.trim() || 'Yangi o‘quvchi';
+            const cls = document.getElementById('regGroup').value;
+            const tg = document.getElementById('tgToggle').checked ? 'Ulandi' : 'O‘chiq';
+            const time = new Date().toTimeString().slice(0, 8);
+            attendanceRecords.unshift({ name, cls, time, match: '99.4%', status: 'Kelgan', tg });
+            renderAttendance();
+            showToast(name + ' bazaga saqlandi!');
+        }
+
+        // Kiosk scan simulation
+        const kioskMocks = [
+            { name: 'Azizbek Rahimov', init: 'AR', score: '98.4%' },
+            { name: 'Madina Karimova', init: 'MK', score: '99.8%' },
+            { name: 'Jasur Axmedov', init: 'JA', score: '99.2%' }
+        ];
+        let kIdx = 0;
+        function triggerKioskScan() {
+            const laser = document.getElementById('kioskLaser');
+            const ring = document.getElementById('kioskRing');
+            const badge = document.getElementById('kioskBadge');
+            laser.classList.add('laser-active');
+            ring.classList.add('border-[#10B981]', 'scale-105');
+            badge.textContent = 'Tekshirilmoqda...';
+
+            setTimeout(() => {
+                const s = kioskMocks[kIdx % kioskMocks.length];
+                kIdx++;
+                laser.classList.remove('laser-active');
+                ring.classList.remove('border-[#10B981]', 'scale-105');
+                badge.textContent = `AI Verified: ${s.score} • Liveness 100%`;
+                document.getElementById('kioskStudent').textContent = s.name;
+                document.getElementById('kioskInit').textContent = s.init;
+                document.getElementById('kioskGreeting').textContent = `“Xush kelibsiz, ${s.name.split(' ')[0]}!”`;
+                showToast(`Turniket ochildi: ${s.name} (${s.score})`);
+            }, 800);
+        }
+
+        // Modals
+        function openMobilePreview() {
+            const m = document.getElementById('mobilePreviewModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeMobilePreview() {
+            const m = document.getElementById('mobilePreviewModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function openExcuseModal() {
+            const m = document.getElementById('excuseModal');
+            m.classList.remove('hidden'); m.classList.add('flex');
+        }
+        function closeExcuseModal() {
+            const m = document.getElementById('excuseModal');
+            m.classList.add('hidden'); m.classList.remove('flex');
+        }
+        function submitExcuse() {
+            const student = document.getElementById('excuseStudent').value.trim();
+            const reason = document.getElementById('excuseReason').value;
+            closeExcuseModal();
+            showToast(`Sababli ariza yuborildi: ${student} (${reason})`);
+        }
+
+        // Anti-copy: disable right-click outside editable inputs
+        document.addEventListener('contextmenu', function (e) {
+            const tag = (e.target.tagName || '').toUpperCase();
+            if (tag !== 'INPUT' && tag !== 'TEXTAREA' && tag !== 'SELECT') {
+                e.preventDefault();
+                showToast('Nusxa olish taqiqlangan');
+            }
+        });
+
+        window.onload = function () {
+            if (window.lucide) lucide.createIcons();
+            renderAttendance();
+        };
+    </script>
+</body>
+</html>
